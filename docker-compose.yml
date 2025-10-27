@@ -1,70 +1,61 @@
 services:
   api:
-    image: node:18
-    container_name: WS_api
+    image: node:lts
+    container_name: wp_api
     working_dir: /usr/src/app
     volumes:
       - ./api:/usr/src/app
     ports:
       - "3000:3000"
     environment:
-    # Variáveis de ambiente para configuração do banco de dados
+      - NODE_ENV=development
+      
       # Produção
       - DB_HOST=db
       - DB_PORT=3306
-      - DB_USER=WS_user
-      - DB_NAME=sistema_lv
-      - DB_PASSWORD=WS_password
-      - DB_WAIT_CONNECTIONS=true
-      - DB_CONN_LIMIT=10
-      - DB_QUEUE_LIMIT=50
-      - DB_CONN_TIMEOUT=5000
+      - DB_USER=wp_user
+      - DB_NAME=db_workplace
+      - DB_PASSWORD=wp_password
+
       # Desenvolvimento
       - DEV_DB_HOST=db
       - DEV_DB_PORT=3306
       - DEV_DB_USER=root
-      - DEV_DB_NAME=sistema_lv
+      - DEV_DB_NAME=db_workplace
       - DEV_DB_PASSWORD=root
-      - DEV_DB_WAIT_CONNECTIONS=true
-      - DEV_DB_CONN_LIMIT=10
-      - DEV_DB_QUEUE_LIMIT=50
-      - DEV_DB_CONN_TIMEOUT=5000
-      # Variável de ambiente para definir o ambiente (development ou production)
-      - NODE_ENV=development
+
+      # Configurações Redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
     depends_on:
       - db
+      - redis
     command: sh -c "npm install && npm run dev"
-
-  app:
-    image: node:18
-    container_name: WS_app
-    working_dir: /usr/src/app
-    volumes:
-      - ./app:/usr/src/app
-    tty: true
-    ports:
-      - "8081:8081"
-    command: sh -c "npm install && npm run web"
-    environment:
-      - NODE_ENV=development
-      - EXPO_PUBLIC_API_LOCAL=http://api:3000
-      - EXPO_PUBLIC_API_URL=https://api.dominio.com.br
-    depends_on:
-      - api
 
   db:
     image: mysql:8.0
-    container_name: WS_mysql
+    container_name: wp_mysql
     environment:
       - MYSQL_ROOT_PASSWORD=root
-      - MYSQL_DATABASE=sistema_ws
-      - MYSQL_USER=WS_user
-      - MYSQL_PASSWORD=WS_password
+      - MYSQL_DATABASE=db_workplace
+      - MYSQL_USER=wp_user
+      - MYSQL_PASSWORD=wp_password
     ports:
       - "3306:3306"
     volumes:
       - db_data:/var/lib/mysql
 
+  redis:
+    image: redis:alpine
+    container_name: wp_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+
 volumes:
   db_data:
-    name: WS_db_data
+    name: wp_db_data
+  redis_data:
+    name: wp_redis_data
