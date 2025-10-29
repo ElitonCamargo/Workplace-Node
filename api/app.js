@@ -1,11 +1,11 @@
 import express from 'express';
-import cors from 'cors';
 import dotenv from 'dotenv';
-import usuarioRoutes from './routes/usuarioRoutes.js';
-import instituicoesRoutes from './routes/instituicoesRoutes.js';
-import instituicaoUsuarioRoutes from './routes/InstituicaoUsuarioRoutes.js';
-dotenv.config();
+import cors from 'cors';
+// Rotas
+import routes from './routes/index.js';
 
+
+dotenv.config();
 
 const app = express();
 
@@ -26,11 +26,9 @@ app.get('/',(req,res)=>{
     });
 });
 
-app.use('/', usuarioRoutes);
-app.use('/', instituicoesRoutes);
-app.use('/', instituicaoUsuarioRoutes);
+app.use('/', routes);
 
-const PORT = process.env.PORT || 3000; 
+const PORT = 3000;
 app.listen(PORT,()=>{
     console.log('Sistema inicializado: ', `Acesso: http://localhost:${PORT}`);
 });

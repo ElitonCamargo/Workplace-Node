@@ -1,5 +1,5 @@
 // utils/sessoesCacheRedis.js
-import redis from "../config/redis.js";
+import redis from "../src/config/redis.js";
 
 /**
  * Adiciona uma sessão no Redis com tempo de expiração definido.

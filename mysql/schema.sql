@@ -1,15 +1,14 @@
--- ---------- users
-DROP TABLE IF EXISTS Users;
-DROP TABLE IF EXISTS Sessions;
-DROP TABLE IF EXISTS Professional_Profiles;
-DROP TABLE IF EXISTS Categories;
-DROP TABLE IF EXISTS Posts;
+DROP TABLE IF EXISTS Reviews;
+DROP TABLE IF EXISTS Reviews_Requests;
 DROP TABLE IF EXISTS Post_Categories;
 DROP TABLE IF EXISTS Likes_Post;
 DROP TABLE IF EXISTS Comments_Post;
-DROP TABLE IF EXISTS Reviews_Requests;
-DROP TABLE IF EXISTS Reviews;
-
+DROP TABLE IF EXISTS Posts;
+DROP TABLE IF EXISTS Professional_Profiles;
+DROP TABLE IF EXISTS Categories;
+DROP TABLE IF EXISTS Sessions;
+DROP TABLE IF EXISTS Users;
+-- ---------- users
 CREATE TABLE Users (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(150),
@@ -33,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `Sessions` (
 	validity datetime DEFAULT NULL,
 	createdAt timestamp DEFAULT CURRENT_TIMESTAMP,
 	updatedAt timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-	FOREIGN KEY (user_id) REFERENCES Usuarios(id) ON DELETE CASCADE ON UPDATE CASCADE
+	FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------- professional_profiles
@@ -46,11 +45,11 @@ CREATE TABLE Professional_Profiles (
   city VARCHAR(100) NULL,
   state VARCHAR(100) NULL,
   location POINT NULL,
-  SPATIAL INDEX (location),
+  -- SPATIAL INDEX (location),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted_at TIMESTAMP NULL,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE,
   INDEX idx_prof_city (city),
   INDEX idx_prof_state (state)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -80,7 +79,7 @@ CREATE TABLE Posts (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted_at TIMESTAMP NULL,
-  FOREIGN KEY (professional_profile_id) REFERENCES professional_profiles(id) ON DELETE CASCADE,
+  FOREIGN KEY (professional_profile_id) REFERENCES Professional_Profiles(id) ON DELETE CASCADE,
   FULLTEXT KEY ft_posts_title_desc (title, description),
   INDEX idx_posts_active (is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -90,8 +89,8 @@ CREATE TABLE Post_Categories (
   post_id BIGINT UNSIGNED NOT NULL,
   category_id INT NOT NULL,
   PRIMARY KEY (post_id, category_id),
-  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-  FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE,
+  FOREIGN KEY (post_id) REFERENCES Posts(id) ON DELETE CASCADE,
+  FOREIGN KEY (category_id) REFERENCES Categories(id) ON DELETE CASCADE,
   INDEX idx_pc_category (category_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -105,8 +104,8 @@ CREATE TABLE Likes_Post (
 	`status` ENUM('Pendente','Aceito','Denunciado') DEFAULT 'Pendente',
 	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 	PRIMARY KEY (post_id, user_id),
-	FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+	FOREIGN KEY (post_id) REFERENCES Posts(id) ON DELETE CASCADE,
+	FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE,
 	INDEX idx_likes_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -121,8 +120,8 @@ CREATE TABLE Comments_Post (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted_at TIMESTAMP NULL,
-  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (post_id) REFERENCES Posts(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE,
   INDEX idx_comments_post (post_id),
   INDEX idx_comments_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -135,8 +134,8 @@ CREATE TABLE Reviews_Requests (
   token CHAR(64) NOT NULL UNIQUE,                   -- gerar de forma segura com uma lógica de ser apenas um por semana para o mesmo avaliador
   issued_to_whatsapp VARCHAR(50) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (professional_profile_id) REFERENCES professional_profiles(id) ON DELETE CASCADE,
-  FOREIGN KEY (reviewer_user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (professional_profile_id) REFERENCES Professional_Profiles(id) ON DELETE CASCADE,
+  FOREIGN KEY (reviewer_user_id) REFERENCES Users(id) ON DELETE CASCADE,
   INDEX idx_reviewsreq_prof (professional_profile_id),
   INDEX idx_reviewsreq_reviewer (reviewer_user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -151,8 +150,8 @@ CREATE TABLE Reviews (
   rating TINYINT NOT NULL CHECK (rating BETWEEN 0 AND 5),
   comment TEXT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (reviews_request_id) REFERENCES reviews_requests(id) ON DELETE CASCADE,
-  FOREIGN KEY (professional_profile_id) REFERENCES professional_profiles(id) ON DELETE CASCADE,
-  FOREIGN KEY (reviewer_user_id) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (reviews_request_id) REFERENCES Reviews_Requests(id) ON DELETE CASCADE,
+  FOREIGN KEY (professional_profile_id) REFERENCES Professional_Profiles(id) ON DELETE CASCADE,
+  FOREIGN KEY (reviewer_user_id) REFERENCES Users(id) ON DELETE SET NULL,
   INDEX idx_reviews_prof (professional_profile_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
