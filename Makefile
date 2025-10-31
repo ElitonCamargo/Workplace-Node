@@ -5,29 +5,22 @@ DB_PASS=root
 DB_NAME=db_workplace
 
 # Caminho para os arquivos SQL
-DROPS=./api/database/mysql/drops.sql
-SCHEMA=./api/database/mysql/schema.sql
-SEED=./api/database/mysql/seed.sql
+DROPS=./mysql/drops.sql
+SCHEMA=./mysql/schema.sql
+SEED=./mysql/seed.sql
 
+# Apaga tudo existentes no banco de dados
+db-drop:
+	docker exec -i $(CONTAINER_NAME) mysql -u $(DB_USER) -p$(DB_PASS) < $(DROPS)
 
-# Apaga e recria apenas o schema
-reset-schema:
-	docker exec -i $(CONTAINER_NAME) mysql -u $(DB_USER) -p$(DB_PASS) $(DB_NAME) < $(DROPS)
+# Reseta a estrutura do banco de dados
+db-reset:
 	docker exec -i $(CONTAINER_NAME) mysql -u $(DB_USER) -p$(DB_PASS) $(DB_NAME) < $(SCHEMA)
 
-# Apaga e recria o schema e popula com dados iniciais
-reset-db:
-	docker exec -i $(CONTAINER_NAME) mysql -u $(DB_USER) -p$(DB_PASS) $(DB_NAME) < $(SCHEMA)
-	docker exec -i $(CONTAINER_NAME) mysql -u $(DB_USER) -p$(DB_PASS) $(DB_NAME) $(DB_NAME) < $(SEED)
-
-# Executa apenas o seed (dados iniciais)
-seed:
+# Incluir dados iniciais ao banco ( dados iniciais)
+db-seed:
 	docker exec -i $(CONTAINER_NAME) mysql -u $(DB_USER) -p$(DB_PASS) $(DB_NAME) < $(SEED)
 
-# Executar as migrations
-db-migrate:
-	docker exec -i $(CONTAINER_NAME) mysql -u $(DB_USER) -p$(DB_PASS) < $(DROPS)
-	docker compose exec api npx knex migrate:latest --knexfile config/knexfile.js
 	
 # Inicia os containers do Docker
 docker-up:
@@ -39,7 +32,7 @@ docker-down:
 
 # Reinicia os containers do Docker
 docker-restart: 
-	down up
+	docker-down docker-up
 
 # Verifica os logs dos containers
 docker-logs:
@@ -52,12 +45,11 @@ docker-ps:
 # Helps
 help:
 	@echo "Comandos disponíveis:"
-	@echo "  drop-tables     - Apaga as tabelas existentes no banco de dados."
-	@echo "  reset-schema    - Apaga e recria apenas o schema do banco de dados."
-	@echo "  reset-db        - Apaga e recria o schema e popula com dados iniciais."
-	@echo "  seed            - Popula o banco de dados com dados iniciais."
-	@echo "  docker-up       - Inicia os containers do Docker."
-	@echo "  docker-down     - Para os containers do Docker."
-	@echo "  docker-restart  - Reinicia os containers do Docker."
-	@echo "  docker-logs     - Verifica os logs dos containers do Docker."
-	@echo "  docker-ps       - Verifica os contêineres em execução."
+	@echo "  db-drop         - Apaga tudo existente no banco de dados"
+	@echo "  db-reset        - Reseta a estrutura do banco de dados"
+	@echo "  db-seed         - Inclui dados iniciais ao banco"
+	@echo "  docker-up       - Inicia os containers do Docker"
+	@echo "  docker-down     - Para os containers do Docker"
+	@echo "  docker-restart  - Reinicia os containers do Docker"
+	@echo "  docker-logs     - Verifica os logs dos containers"
+	@echo "  docker-ps       - Verificar contêineres em execução"

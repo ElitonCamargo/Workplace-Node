@@ -53,5 +53,6 @@ export const notFound = (res, { message = "Recurso não encontrado" } = {}) => {
 
 // - Erro de servidor ou regra de negócio
 export const error = (res, { statusCode = 500, message = "Erro interno do servidor", data = null } = {}) => {
+  console.error(`Error response sent: [${statusCode}] ${message}`);
   return sendResponse(res, { success: false, statusCode, message, data });
 };

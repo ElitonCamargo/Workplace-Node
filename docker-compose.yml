@@ -31,12 +31,17 @@ services:
     ports:
       - "${API_PORT}:3000"
     environment:
-      - NODE_ENV=${NODE_ENV}
+      - NODE_ENV=development
       - DB_HOST=${DB_HOST}
       - DB_PORT=${DB_PORT}
-      - DB_USER=${DB_USER}
       - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
       - DB_PASS=${DB_PASS}
+      - DB_WAITFORCONN=${DB_WAITFORCONN}
+      - DB_CONNLIMIT=${DB_CONNLIMIT}
+      - DB_QUEUELIMIT=${DB_QUEUELIMIT}
+      - DB_CONNTIMEOUT=${DB_CONNTIMEOUT}
+
       - REDIS_HOST=${REDIS_HOST}
       - REDIS_PORT=${REDIS_PORT}
     depends_on:
