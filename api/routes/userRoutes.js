@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import * as UserController from '../controllers/UserController.js';
+import UserController from '../controllers/UserController.js';
 
 const routes = Router();
 
-routes.get('/', UserController.index);
-routes.post('/', UserController.store);
+routes.get('/', UserController.getUserById);
+routes.post('/', UserController.getUserByEmail);
 
 export default routes;
