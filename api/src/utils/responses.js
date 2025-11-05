@@ -35,11 +35,11 @@ export const created = (res, { message = "Recurso criado com sucesso", data = nu
   return sendResponse(res, { success: true, statusCode: 201, message, data });
 };
 
-// - Sem conteúdo (204) → usado em deleções ou quando não há retorno
-export const noContent = (res, { message = "Operação concluída sem conteúdo" } = {}) => {
-  return res.status(204).json({
+// - Sem conteúdo (202) → usado em deleções
+export const noContent = (res, { message = "Operação concluída" } = {}) => {
+  return res.status(202).json({
     success: true,
-    statusCode: 204,
+    statusCode: 202,
     message,
     data: null,
     quant_rows: 0

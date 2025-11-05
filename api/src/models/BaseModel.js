@@ -1,4 +1,5 @@
 // models/BaseModel.js
+import { strToBool } from '../utils/convert.js';
 
 export default class BaseModel {
     /**
@@ -90,7 +91,8 @@ export default class BaseModel {
                 offset = 0,
                 orderBy = 'id',
                 order = 'ASC',
-                filters = {}
+                filters = {},
+                filterWithLike = false
             } = options;
 
             const whereClauses = [];
@@ -100,18 +102,19 @@ export default class BaseModel {
 
             for (const [key, value] of Object.entries(filters)) {
                 if (value === null) continue;
-                whereClauses.push(`${key} = ?`);
-                params.push(value);
+                if (strToBool(filterWithLike)) {
+                    whereClauses.push(`${key} LIKE ?`);
+                    params.push(`%${value}%`);
+                } else {
+                    whereClauses.push(`${key} = ?`);
+                    params.push(value);
+                }
             }
 
             const whereSQL = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
-            const sql = `
-            SELECT * FROM ${this.tableName}
-            ${whereSQL}
-            ORDER BY ${orderBy} ${order}
-            LIMIT ? OFFSET ?`;
+            const sql = `SELECT * FROM ${this.tableName} ${whereSQL} ORDER BY ${orderBy} ${order} LIMIT ${limit} OFFSET ${offset}`;
 
-            params.push(limit, offset);
+            // console.log('Executing SQL:', sql, 'with params:', params);
 
             const [rows] = await this.dbPool.execute(sql, params);
             return rows;
@@ -162,7 +165,12 @@ export default class BaseModel {
 
             const executor = connection || this.dbPool;
             const [result] = await executor.execute(sql, values);
-            return { id: result.insertId, ...data };
+
+            if(result.affectedRows === 0) {
+                throw new Error('No records were entered.');
+            }
+
+            return this.findById(result.insertId);
         }
         catch (error) {
             console.error('Error in create:', error);
@@ -213,20 +221,42 @@ export default class BaseModel {
     async delete(id, connection = null) {
         try {
             const executor = connection || this.dbPool;
+            let sql = '';
 
             if (this.softDelete) {
-                const sql = `UPDATE ${this.tableName} SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?`;
-                await executor.execute(sql, [id]);
+                sql = `UPDATE ${this.tableName} SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL`;
             } else {
-                const sql = `DELETE FROM ${this.tableName} WHERE id = ?`;
-                await executor.execute(sql, [id]);
+                sql = `DELETE FROM ${this.tableName} WHERE id = ?`;
             }
 
-            return true;
+            const [result] = await executor.execute(sql, [id]);
+
+            return result.affectedRows > 0;
         }
         catch (error) {
             console.error('Error in delete:', error);
             throw error;
         }
+    }
+
+    /**
+    * Restaura um registro soft-deletado.
+    * 
+    * @param {number} id - ID do registro a restaurar
+    * @returns {Promise<boolean>} Retorna `true` se foi restaurado com sucesso
+    */
+    async restore(id) {
+        if (!this.softDelete) {
+            throw new Error(
+                `Soft delete não está habilitado para a tabela ${this.tableName}.`
+            );
+        }
+
+        const [result] = await this.dbPool.execute(
+            `UPDATE ${this.tableName} SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL`,
+            [id]
+        );
+
+        return result.affectedRows > 0;
     }
 }

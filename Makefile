@@ -32,7 +32,8 @@ docker-down:
 
 # Reinicia os containers do Docker
 docker-restart: 
-	docker-down docker-up
+	docker compose down
+	docker compose up -d
 
 # Verifica os logs dos containers
 docker-logs:
