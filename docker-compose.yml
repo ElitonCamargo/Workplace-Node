@@ -49,6 +49,14 @@ services:
       - redis
     command: sh -c "npm install && npm run dev"
 
+  web:
+    image: nginx:alpine
+    container_name: wp_web
+    ports:
+      - "${WEB_PORT}:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+
 volumes:
   db_data:
     name: wp_db_data
