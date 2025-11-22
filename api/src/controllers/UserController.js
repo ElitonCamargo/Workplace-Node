@@ -6,22 +6,15 @@ import * as responses from '../utils/responses.js';
 import { buildToken } from '../utils/helpers.js';
 import BaseController from './BaseController.js';
 import dbPool from '../database/dbPool.js';
-
-
-const schema = {
-    name: { type: 'string', required: true },
-    email: { type: 'string', required: true },
-    password: { type: 'string', required: true },
-    avatar: { type: 'string', required: false },
-    whatsapp: { type: 'string', required: false },
-    more_contacts: { type: 'object', required: false },
-    validated: { type: 'boolean', required: false }
-}
+import userSchema from './schemas/userSchema.js';
 
 
 export class UserController extends BaseController {
     constructor(dbPool) {
-        super(new UserModel(dbPool), schema);
+        super(
+            new UserModel(dbPool), 
+            userSchema
+        );
     }
 
     async findByEmail(req, res) {

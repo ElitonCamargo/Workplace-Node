@@ -45,7 +45,7 @@ export default class SessionModel extends BaseModel {
         const {id, extra_hours} = data;
         const cmdSql = "UPDATE Sessions SET validity = DATE_ADD(validity, INTERVAL ? HOUR) WHERE id = ?;";
         
-        const [result] = await this.dbPool.execute(sql, [extra_hours, id]);
+        const [result] = await this.dbPool.execute(cmdSql, [extra_hours, id]);
         return result.affectedRows == 1;
       } catch (error) {
         throw error;
