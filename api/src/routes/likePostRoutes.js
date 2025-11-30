@@ -1,4 +1,7 @@
 import express from 'express';
+/** Rotas de Likes/Dislikes de Post.
+ * Todas exigem autenticação.
+ */
 import LikePostController from '../controllers/LikePostController.js';
 import authenticate from '../middlewares/authenticate.js';
 

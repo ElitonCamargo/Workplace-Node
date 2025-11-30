@@ -1,4 +1,7 @@
 import express from 'express';
+/** Rotas de Relacionamento Post-Categoria.
+ * Exigem autenticação.
+ */
 import PostCategoryController from '../controllers/PostCategoryController.js';
 import authenticate from '../middlewares/authenticate.js';
 

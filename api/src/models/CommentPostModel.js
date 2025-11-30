@@ -1,7 +1,7 @@
 import BaseModel from './BaseModel.js';
 
+/** Model de Comentários de Post (soft delete habilitado). */
 export default class CommentPostModel extends BaseModel {
-    constructor(dbPool) {
-        super(dbPool, 'Comments_Post', { softDelete: true });
-    }
+    /** @param {MySqlPool} dbPool */
+    constructor(dbPool) { super(dbPool, 'Comments_Post', { softDelete: true }); }
 }

@@ -1,14 +1,16 @@
 // api/routes/userRoutes.js
-
 import express from 'express';
+/** Rotas de Usuários.
+ * Público: criação.
+ * Protegido: validação, CRUD e restore.
+ */
 import UserController from '../controllers/UserController.js';
 import authenticate from '../middlewares/authenticate.js';
-
+    
 
 const router = express.Router();
 // 🔓 Rotas públicas (sem autenticação)
 router.post('/', (req, res) => UserController.create(req, res));
-router.post('/login',(req, res)=>UserController.login(req, res));
 
 // 🔒 A partir daqui, aplica autenticação a todas as rotas
 router.use(authenticate);

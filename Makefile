@@ -21,6 +21,9 @@ db-reset:
 db-seed:
 	docker exec -i $(CONTAINER_NAME) mysql -u $(DB_USER) -p$(DB_PASS) $(DB_NAME) < $(SEED)
 
+# Gerar arquivos de documentação da API
+api-docs:
+	docker exec -i wp_api npm run docs
 	
 # Inicia os containers do Docker
 docker-up:

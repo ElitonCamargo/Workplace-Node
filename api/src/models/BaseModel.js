@@ -1,15 +1,33 @@
 // models/BaseModel.js
 import { strToBool } from '../utils/convert.js';
+/** @typedef {MySqlPool} Pool */
+/** @typedef {MySqlPoolConnection} PoolConnection */
 
+/**
+ * @typedef {Object} FindAllOptions
+ * @property {number} [limit=50] Quantidade máxima de registros retornados.
+ * @property {number} [offset=0] Deslocamento inicial para paginação.
+ * @property {string} [orderBy="id"] Campo para ordenação.
+ * @property {('ASC'|'DESC')} [order="ASC"] Direção da ordenação.
+ * @property {Object.<string, any>} [filters] Filtros chave:valor.
+ * @property {boolean} [filterWithLike=false] Se verdadeiro aplica LIKE.
+ */
+
+/**
+ * Classe base genérica para operações sobre uma tabela MySQL.
+ * Fornece métodos CRUD, paginação, filtros, transações e suporte opcional a soft delete.
+ * Subclasses devem apenas informar o nome da tabela e opção de soft delete.
+ *
+ * @example
+ * class UserModel extends BaseModel { constructor(pool){ super(pool,'Users',{softDelete:true}); } }
+ *
+ * @template T
+ */
 export default class BaseModel {
     /**
-     * Classe base genérica para operações de banco de dados.
-     * Fornece métodos comuns como CRUD, transações e paginação.
-     * 
-     * @param {import('mysql2/promise').Pool} dbPool - Pool de conexões MySQL
-     * @param {string} tableName - Nome da tabela associada ao model
-     * @param {object} [options] - Opções adicionais
-     * @param {boolean} [options.softDelete=true] - Define se o delete será lógico (soft delete)
+     * @param {Pool} dbPool Pool de conexões MySQL.
+     * @param {string} tableName Nome da tabela.
+     * @param {{softDelete: (boolean|undefined)}} [options] Opções do model.
      */
     constructor(dbPool, tableName, options = {}) {
         this.dbPool = dbPool;
@@ -19,10 +37,7 @@ export default class BaseModel {
 
     /**
      * Inicia uma transação no banco de dados.
-     * Retorna uma conexão que deve ser usada nas queries dentro da transação.
-     * 
-     * @returns {Promise<import('mysql2/promise').PoolConnection>} Conexão ativa da transação
-     * @throws {Error} Caso ocorra falha ao iniciar a transação
+     * @returns {Promise<PoolConnection>} Conexão ativa da transação
      */
     async beginTransaction() {
         try {
@@ -37,11 +52,9 @@ export default class BaseModel {
     }
 
     /**
-     * Efetiva (commit) as alterações feitas dentro da transação e libera a conexão.
-     * 
-     * @param {import('mysql2/promise').PoolConnection} connection - Conexão da transação
+     * Efetiva (commit) alterações e libera conexão.
+     * @param {PoolConnection} connection Conexão da transação
      * @returns {Promise<void>}
-     * @throws {Error} Caso ocorra erro ao realizar o commit
      */
     async commitTransaction(connection) {
         try {
@@ -55,11 +68,9 @@ export default class BaseModel {
     }
 
     /**
-     * Desfaz (rollback) as alterações feitas na transação e libera a conexão.
-     * 
-     * @param {import('mysql2/promise').PoolConnection} connection - Conexão da transação
+     * Desfaz (rollback) alterações e libera conexão.
+     * @param {PoolConnection} connection Conexão da transação
      * @returns {Promise<void>}
-     * @throws {Error} Caso ocorra erro ao realizar o rollback
      */
     async rollbackTransaction(connection) {
         try {
@@ -73,16 +84,10 @@ export default class BaseModel {
     }
 
     /**
-     * Busca registros da tabela com suporte a paginação, filtros e ordenação.
-     * 
-     * @param {object} [options]
-     * @param {number} [options.limit=50] - Quantidade máxima de registros retornados
-     * @param {number} [options.offset=0] - Deslocamento inicial (para paginação)
-     * @param {string} [options.orderBy='id'] - Campo utilizado na ordenação
-     * @param {'ASC'|'DESC'} [options.order='ASC'] - Direção da ordenação
-     * @param {object} [options.filters] - Filtros de busca (ex: { city: 'São Paulo' })
-     * @returns {Promise<object[]>} Lista de registros encontrados
-     * @throws {Error} Caso ocorra falha ao executar a consulta
+     * Busca registros com paginação, filtros e ordenação.
+     * @param {FindAllOptions} [options] Opções de consulta.
+     * @returns {Promise<T[]>} Lista de registros.
+     * @throws {Error}
      */
     async findAll(options = {}) {
         try {
@@ -114,7 +119,6 @@ export default class BaseModel {
             const whereSQL = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
             const sql = `SELECT * FROM ${this.tableName} ${whereSQL} ORDER BY ${orderBy} ${order} LIMIT ${limit} OFFSET ${offset}`;
 
-            // console.log('Executing SQL:', sql, 'with params:', params);
 
             const [rows] = await this.dbPool.execute(sql, params);
             return rows;
@@ -148,12 +152,10 @@ export default class BaseModel {
     }
 
     /**
-     * Insere um novo registro na tabela.
-     * 
-     * @param {object} data - Dados a serem inseridos (chave: valor)
-     * @param {import('mysql2/promise').PoolConnection} [connection=null] - Conexão opcional (para uso dentro de transações)
-     * @returns {Promise<object>} Objeto contendo o ID gerado e os dados inseridos
-     * @throws {Error} Caso ocorra erro na inserção
+     * Insere um novo registro.
+     * @param {Object} data Dados a serem inseridos
+     * @param {PoolConnection|null} [connection=null] Conexão opcional
+     * @returns {Promise<Object>} Registro inserido
      */
     async create(data, connection = null) {
         try {
@@ -179,13 +181,11 @@ export default class BaseModel {
     }
 
     /**
-     * Atualiza um registro existente pelo ID.
-     * 
-     * @param {number|string} id - ID do registro a ser atualizado
-     * @param {object} data - Campos e valores a serem atualizados
-     * @param {import('mysql2/promise').PoolConnection} [connection=null] - Conexão opcional (para uso dentro de transações)
-     * @returns {Promise<object|null>} Registro atualizado ou null se não encontrado
-     * @throws {Error} Caso ocorra erro na atualização
+     * Atualiza registro.
+     * @param {number|string} id ID
+     * @param {Object} data Campos a atualizar
+     * @param {PoolConnection|null} [connection=null] Conexão opcional
+     * @returns {Promise<Object|null>} Registro atualizado
      */
     async update(id, data, connection = null) {
         try {
@@ -209,14 +209,10 @@ export default class BaseModel {
     }
 
     /**
-     * Exclui um registro da tabela.
-     * Se `softDelete` estiver habilitado, define `deleted_at = CURRENT_TIMESTAMP` (sem apagar fisicamente).
-     * Caso contrário, remove o registro permanentemente.
-     * 
-     * @param {number|string} id - ID do registro a ser excluído
-     * @param {import('mysql2/promise').PoolConnection} [connection=null] - Conexão opcional (para uso dentro de transações)
-     * @returns {Promise<boolean>} Retorna `true` se a operação for bem-sucedida
-     * @throws {Error} Caso ocorra erro na exclusão
+     * Exclui registro (soft ou hard).
+     * @param {number|string} id ID
+     * @param {PoolConnection|null} [connection=null] Conexão opcional
+     * @returns {Promise<boolean>} Sucesso
      */
     async delete(id, connection = null) {
         try {
@@ -248,7 +244,7 @@ export default class BaseModel {
     async restore(id) {
         if (!this.softDelete) {
             throw new Error(
-                `Soft delete não está habilitado para a tabela ${this.tableName}.`
+                `Logical exclusion is not enabled for ${this.tableName}.`
             );
         }
 

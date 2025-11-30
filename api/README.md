@@ -13,6 +13,7 @@ Base URL: `http://localhost:3000/api`
 
 ### Rotas Públicas (somente leitura)
 - `GET /api/user/email/:email` (necessita login? não – ajustar conforme regra de negócio se quiser restringir.)
+- `GET /api/categories` / `GET /api/categories/:id`
 - `GET /api/posts` / `GET /api/posts/:id`
 - `GET /api/profiles` / `GET /api/profiles/:id`
 - `GET /api/comments` / `GET /api/comments/:id`
@@ -56,9 +57,10 @@ curl -H "Authorization: Bearer <TOKEN>" http://localhost:3000/api/posts
 ```
 
 ### Extensões Futuras
-- Paginação via query params (`?limit=&offset=`) ao invés de body.
-- Filtros públicos mais específicos (`/api/posts?profile=123`).
-- Cache de consultas públicas.
+Agora implementado:
+- Paginação e ordenação via query: `?limit=50&offset=0&orderBy=id&order=ASC`
+- Filtros via query (exemplo): `?filters={"city":"São Paulo"}` (enviar JSON codificado) ou expansão futura.
+- Cache Redis automático (TTL 300s) para listagens e itens públicos.
 
 ### Erros Comuns
 - 400: validação de payload.

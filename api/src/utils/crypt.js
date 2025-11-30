@@ -1,16 +1,26 @@
 import bcrypt from 'bcryptjs';
-import crypto from "crypto";
+import crypto from 'crypto';
 
-export const generateHash = async (value,saltRounds=10)=>{
-    const value_hash = await bcrypt.hash(value, saltRounds);
-    return value_hash;
-}
+/** Gera hash bcrypt de um valor.
+ * @param {string} value
+ * @param {number} [saltRounds=10]
+ * @returns {Promise<string>} hash
+ */
+export const generateHash = async (value, saltRounds = 10) => {
+    return bcrypt.hash(value, saltRounds);
+};
 
-export const compareHash = async(value, hash)=>{
-    const match = await bcrypt.compare(value, hash);
-    return match;
-}
+/** Compara valor com hash bcrypt.
+ * @param {string} value
+ * @param {string} hash
+ * @returns {Promise<boolean>} se coincide
+ */
+export const compareHash = async (value, hash) => {
+    return bcrypt.compare(value, hash);
+};
 
-export const generateToken = (n = 64)=>{
-    return crypto.randomBytes(n).toString("hex");
-}
+/** Gera token aleatório hex.
+ * @param {number} [n=64] bytes
+ * @returns {string}
+ */
+export const generateToken = (n = 64) => crypto.randomBytes(n).toString('hex');

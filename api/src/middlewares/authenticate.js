@@ -1,10 +1,19 @@
 import SessionModel from '../models/SessionModel.js';
 import dbPool from '../database/dbPool.js';
-
 import SessionCache from '../services/SessionCache.js';
 import { deconstructToken } from '../utils/helpers.js';
 import * as responses from '../utils/responses.js'
 
+/**
+ * Middleware de autenticação por token Bearer.
+ * - Extrai e valida o formato do token.
+ * - Verifica sessão em cache; se ausente, consulta banco.
+ * - Estende validade (< 60 min) automaticamente.
+ * - Define/Injeta `req.userId` para uso posterior.
+ * @param {ExpressRequest} req
+ * @param {ExpressResponse} res
+ * @param {ExpressNext} next
+ */
 export default async function authenticate(req, res, next) {
     try {        
         const authorizationHeader = req.headers['authorization'];
@@ -21,18 +30,20 @@ export default async function authenticate(req, res, next) {
       
         const tokenAttrib = deconstructToken(token);
         
-        let user_session = SessionCache.findSession(tokenAttrib.user_id, tokenAttrib.id, tokenAttrib.token);
+        let user_session = await SessionCache.findSession(tokenAttrib.user_id, tokenAttrib.id, tokenAttrib.token);
 
         if(user_session){
-            console.log('Em cache');
+            // console.log("Session found in cache:");     
             req.userId = tokenAttrib.user_id;
+            req.sessionId = tokenAttrib.id;
             next();
             return;
         }
         
         // Buscar a sessão no banco de dados ************************************************************
-
+        // console.log("Fetching session from DB...");
         user_session = await (new SessionModel(dbPool)).findSession(tokenAttrib);
+        console.log(user_session);
 
         if(!user_session){
             return responses.error(res,{statusCode:498, message:'Invalid authentication token.'});
@@ -50,9 +61,8 @@ export default async function authenticate(req, res, next) {
         }
 
         SessionCache.addSession(tokenAttrib.id, tokenAttrib.user_id, tokenAttrib.token);
-        
-        console.log('No banco');
         req.userId = tokenAttrib.user_id;
+        req.sessionId = tokenAttrib.id;
         next();
         return;
                

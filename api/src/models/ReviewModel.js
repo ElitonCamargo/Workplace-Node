@@ -1,7 +1,7 @@
 import BaseModel from './BaseModel.js';
 
+/** Model de Avaliações. */
 export default class ReviewModel extends BaseModel {
-    constructor(dbPool) {
-        super(dbPool, 'Reviews', { softDelete: false });
-    }
+    /** @param {MySqlPool} dbPool */
+    constructor(dbPool) { super(dbPool, 'Reviews', { softDelete: false }); }
 }

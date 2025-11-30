@@ -1,4 +1,7 @@
 import express from 'express';
+/** Rotas de Perfis Favoritos.
+ * Todas exigem autenticação.
+ */
 import FavoriteProfileController from '../controllers/FavoriteProfileController.js';
 import authenticate from '../middlewares/authenticate.js';
 

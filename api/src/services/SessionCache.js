@@ -3,8 +3,8 @@ import redis from '../config/redis.js';
 
 export class SessionCache {
   /**
-   * @param {import('redis').RedisClientType} redisClient
-   * @param {number} [defaultTTL=3600] - Default time to live in seconds
+   * @param {Object} redisClient Cliente Redis simplificado
+   * @param {number} [defaultTTL=3600] Tempo padrão de expiração em segundos
    */
   constructor(redisClient, defaultTTL = 3600) {
     this.redis = redisClient;
@@ -22,6 +22,7 @@ export class SessionCache {
   }
 
   async findSession(userId, sessionId, token) {
+    //console.log({userId, sessionId, token});
     const key = this.getKey(userId, sessionId);
     const stored = await this.redis.get(key);
     if (!stored) return false;

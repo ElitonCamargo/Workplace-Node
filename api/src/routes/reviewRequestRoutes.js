@@ -1,4 +1,7 @@
 import express from 'express';
+/** Rotas de Solicitações de Avaliação.
+ * Exigem autenticação.
+ */
 import ReviewRequestController from '../controllers/ReviewRequestController.js';
 import authenticate from '../middlewares/authenticate.js';
 

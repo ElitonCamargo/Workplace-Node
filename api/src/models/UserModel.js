@@ -1,7 +1,14 @@
 // api/models/UserModel.js
 
 import BaseModel from './BaseModel.js';
-import { generateHash, compareHash } from '../utils/crypt.js';
+import { generateHash } from '../utils/crypt.js';
+// @typedef {import('../types/domain.js').User} User
+
+/**
+ * Model específico de Usuário.
+ * Estende BaseModel adicionando operações de autenticação e busca por email.
+ * @extends BaseModel<User>
+ */
 
 
 export default class UserModel extends BaseModel {
@@ -10,6 +17,11 @@ export default class UserModel extends BaseModel {
     }
 
 
+    /**
+     * Localiza usuário pelo email.
+     * @param {string} email
+     * @returns {Promise<User|null>}
+     */
     async findByEmail(email) {
         try {
             const sql = `SELECT * FROM ${this.tableName} WHERE email = ? ${this.softDelete ? 'AND deleted_at IS NULL' : ''}`;     
@@ -23,6 +35,11 @@ export default class UserModel extends BaseModel {
         }
     }
 
+    /**
+     * Marca usuário como validado.
+     * @param {number} id
+     * @returns {Promise<User|null>}
+     */
     async validate(id) {
         try {
             const validate = {"validated":true};
@@ -33,24 +50,13 @@ export default class UserModel extends BaseModel {
         }
     }
 
-    async login(email, password){
-        try{
-            const user = await this.findByEmail(email);
 
-            if(!user) return null;
-            
-            const passwordValid = await compareHash(password,user.password);
 
-            if(!passwordValid) return null;
-
-            return user;
-        }
-        catch (error){
-            console.error('Error while logging in:', error);
-            throw error;
-        }
-    }
-
+    /**
+     * Sobrescreve create para hashear senha antes de inserir.
+     * @param {Partial<User>} data
+     * @returns {Promise<User|null>}
+     */
     async create(data) {
         try {
             // Hash da senha antes de salvar no banco de dados

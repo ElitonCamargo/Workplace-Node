@@ -1,7 +1,7 @@
 import BaseModel from './BaseModel.js';
 
+/** Model de Categoria (não possui soft delete). */
 export default class CategoryModel extends BaseModel {
-    constructor(dbPool) {
-        super(dbPool, 'Categories', { softDelete: false });
-    }
+    /** @param {MySqlPool} dbPool */
+    constructor(dbPool) { super(dbPool, 'Categories', { softDelete: false }); }
 }
