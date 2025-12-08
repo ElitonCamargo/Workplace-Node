@@ -39,4 +39,13 @@ export default class ProfessionalProfileModel extends BaseModel {
             throw error;
         }
     }
+
+    async findByUserId(userId) {
+        try {
+            return super.findAll({ filters: { user_id: userId } });
+        } catch (error) {
+            console.error('Error in findByUserId:', error);
+            throw error;
+        }
+    }
 }

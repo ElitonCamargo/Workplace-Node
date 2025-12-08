@@ -1,7 +1,7 @@
 // models/BaseModel.js
 import { strToBool } from '../utils/convert.js';
-/** @typedef {MySqlPool} Pool */
-/** @typedef {MySqlPoolConnection} PoolConnection */
+// @typedef {import('../types/external.js').MySqlPool} MySqlPool
+// @typedef {import('../types/external.js').PoolConnection} PoolConnection
 
 /**
  * @typedef {Object} FindAllOptions
@@ -25,9 +25,9 @@ import { strToBool } from '../utils/convert.js';
  */
 export default class BaseModel {
     /**
-     * @param {Pool} dbPool Pool de conexões MySQL.
+     * @param {MySqlPool} dbPool Pool de conexões MySQL.
      * @param {string} tableName Nome da tabela.
-     * @param {{softDelete: (boolean|undefined)}} [options] Opções do model.
+     * @param {{softDelete?: boolean}} [options] Opções do model.
      */
     constructor(dbPool, tableName, options = {}) {
         this.dbPool = dbPool;

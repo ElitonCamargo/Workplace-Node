@@ -34,6 +34,7 @@
  * @property {string|null} city
  * @property {string|null} state
  * @property {Object} location
+ * @property {Array<{type:string,value:string}>|null} contacts
  * @property {string|null} created_at
  * @property {string|null} updated_at
  * @property {string|null} deleted_at

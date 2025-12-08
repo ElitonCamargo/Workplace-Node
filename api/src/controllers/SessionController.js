@@ -5,13 +5,18 @@ import sessionSchema from './schemas/sessionSchema.js';
 import dbPool from '../database/dbPool.js';
 import * as responses from '../utils/responses.js';
 import { buildToken } from '../utils/helpers.js';
+// @typedef {import('../types/external.js').Request} Request
+// @typedef {import('../types/external.js').Response} Response
 // @typedef {import('../types/domain.js').Session} Session
 
 /** Controller de Sessões (extensão de validade). */
 export class SessionController extends BaseController {
     /** @param {MySqlPool} dbPool */
     constructor(dbPool) { super(new SessionModel(dbPool), sessionSchema); }
-    /** Estende validade de sessão. Body: { extra_hours } */
+    /** Estende validade de sessão. Body: { extra_hours }
+     * @param {Request} req
+     * @param {Response} res
+     */
     async extend(req, res) {
         try {
             const { id } = req.params; const { extra_hours } = req.body;
@@ -23,6 +28,7 @@ export class SessionController extends BaseController {
     }
 
     /** Remove todas as sessões de um usuário (param :user_id) */
+    /** @param {Request} req @param {Response} res */
     async logout(req, res) {
         try {
             const userId = req.userId;
@@ -41,6 +47,7 @@ export class SessionController extends BaseController {
     }
 
     /** Remove todas as sessões de um usuário  */
+    /** @param {Request} req @param {Response} res */
     async logoutAll(req, res) {
         try {
             const userId = req.userId;
@@ -64,8 +71,8 @@ export class SessionController extends BaseController {
     /**
      * Realiza login retornando token de sessão + dados do usuário.
      * Body: { email, password }
-     * @param {ExpressRequest} req
-     * @param {ExpressResponse} res
+    * @param {Request} req
+    * @param {Response} res
      */
     async authenticate(req, res){
         const { email, password } = req.body

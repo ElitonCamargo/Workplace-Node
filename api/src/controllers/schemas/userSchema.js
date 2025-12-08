@@ -4,6 +4,5 @@ export default {
     password: { type: 'string', required: true },
     avatar: { type: 'string', required: false },
     whatsapp: { type: 'string', required: false },
-    more_contacts: { type: 'object', required: false },
     validated: { type: 'boolean', required: false }
 }

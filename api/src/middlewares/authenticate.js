@@ -3,6 +3,9 @@ import dbPool from '../database/dbPool.js';
 import SessionCache from '../services/SessionCache.js';
 import { deconstructToken } from '../utils/helpers.js';
 import * as responses from '../utils/responses.js'
+// @typedef {import('../types/external.js').Request} Request
+// @typedef {import('../types/external.js').Response} Response
+// @typedef {import('../types/external.js').NextFunction} NextFunction
 
 /**
  * Middleware de autenticação por token Bearer.
@@ -10,9 +13,9 @@ import * as responses from '../utils/responses.js'
  * - Verifica sessão em cache; se ausente, consulta banco.
  * - Estende validade (< 60 min) automaticamente.
  * - Define/Injeta `req.userId` para uso posterior.
- * @param {ExpressRequest} req
- * @param {ExpressResponse} res
- * @param {ExpressNext} next
+ * @param {Request} req
+ * @param {Response} res
+ * @param {NextFunction} next
  */
 export default async function authenticate(req, res, next) {
     try {        

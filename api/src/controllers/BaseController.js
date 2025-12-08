@@ -1,4 +1,6 @@
 import * as responses from '../utils/responses.js';
+// @typedef {import('../types/external.js').Request} Request
+// @typedef {import('../types/external.js').Response} Response
 
 /**
  * Controller base que aplica validação via schema e delega operações ao Model.
@@ -13,7 +15,7 @@ import * as responses from '../utils/responses.js';
  */
 export default class BaseController {
     /**
-     * @param {BaseModel} model Instância do model.
+     * @param {Object} model Instância do model (deve expor métodos CRUD).
      * @param {Record<string,ValidationSchemaEntry>} schema Definição dos campos.
      */
     constructor(model, schema) {
@@ -29,24 +31,85 @@ export default class BaseController {
      */
     validatePayload(data, isUpdate = false) {
         const errors = [];
+    
+        const validateField = (field, rules, value, path = field) => {
+            // Obrigatório
+            if (!isUpdate && rules.required && (value === undefined || value === null)) {
+                errors.push(`Campo "${path}" é obrigatório`);
+                return;
+            }
+    
+            // Se não existe, não valida mais nada
+            if (value === undefined || value === null) return;
+    
+            // Tipo principal
+            switch (rules.type) {
+                case "string":
+                case "number":
+                case "boolean":
+                    if (typeof value !== rules.type)
+                        errors.push(`Campo "${path}" deve ser do tipo ${rules.type}`);
+                    break;
+    
+                case "object":
+                    if (typeof value !== "object" || Array.isArray(value))
+                        errors.push(`Campo "${path}" deve ser um objeto`);
+                    else if (rules.props) {
+                        for (const subKey in rules.props) {
+                            const subRules = rules.props[subKey];
+                            validateField(`${path}.${subKey}`, subRules, value[subKey]);
+                        }
+                    }
+                    break;
+    
+                case "array":
+                    if (!Array.isArray(value)) {
+                        errors.push(`Campo "${path}" deve ser um array`);
+                        return;
+                    }
+    
+                    // Se houver "items", valida cada item do array
+                    if (rules.items) {
+                        value.forEach((item, idx) => {
+                            validateField(
+                                `${path}[${idx}]`,
+                                rules.items,
+                                item
+                            );
+                        });
+                    }
+                    break;
+    
+                case "point":
+                    if (
+                        typeof value !== "object" ||
+                        Array.isArray(value) ||
+                        typeof value.x !== "number" ||
+                        typeof value.y !== "number"
+                    ) {
+                        errors.push(`Campo "${path}" deve ser um point válido {x: number, y: number}`);
+                    }
+                    break;
+    
+                default:
+                    errors.push(`Tipo "${rules.type}" não suportado no campo "${path}"`);
+            }
+        };
+    
+        // Loop principal
         for (const field in this.schema) {
             const rules = this.schema[field];
             const value = data[field];
-            if (!isUpdate && rules.required && (value === undefined || value === null)) {
-                errors.push(`Campo "${field}" é obrigatório`);
-                continue;
-            }
-            if (value !== undefined && value !== null && typeof value !== rules.type) {
-                errors.push(`Campo "${field}" deve ser do tipo ${rules.type}`);
-            }
+            validateField(field, rules, value);
         }
+    
         return errors;
     }
 
     /**
      * Cria novo registro.
-     * @param {ExpressRequest} req
-     * @param {ExpressResponse} res
+     * @param {Request} req
+     * @param {Response} res
      */
     async create(req, res) {
         console.log(req.body);
@@ -63,8 +126,8 @@ export default class BaseController {
 
     /**
      * Atualiza registro existente.
-     * @param {ExpressRequest} req
-     * @param {ExpressResponse} res
+     * @param {Request} req
+     * @param {Response} res
      */
     async update(req, res) {
         try {
@@ -83,10 +146,11 @@ export default class BaseController {
 
     /**
      * Exclui registro (soft/hard conforme Model).
-     * @param {ExpressRequest} req
-     * @param {ExpressResponse} res
+     * @param {Request} req
+     * @param {Response} res
      */
     async delete(req, res) {
+        console.log(req.params);
         try {
             const { id } = req.params;
             if (!id)
@@ -100,8 +164,8 @@ export default class BaseController {
 
     /**
      * Restaura registro soft deletado.
-     * @param {ExpressRequest} req
-     * @param {ExpressResponse} res
+     * @param {Request} req
+     * @param {Response} res
      */
     async restore(req, res) {
         try {
@@ -120,8 +184,8 @@ export default class BaseController {
 
     /**
      * Busca registro por ID.
-     * @param {ExpressRequest} req
-     * @param {ExpressResponse} res
+     * @param {Request} req
+     * @param {Response} res
      */
     async findById(req, res) {
         try {
@@ -140,8 +204,8 @@ export default class BaseController {
     /**
      * Lista registros com paginação/filtros.
      * Query/body: limit, offset, orderBy, order, filters, filterWithLike.
-     * @param {ExpressRequest} req
-     * @param {ExpressResponse} res
+     * @param {Request} req
+     * @param {Response} res
      */
     async findAll(req, res) {
         try {  

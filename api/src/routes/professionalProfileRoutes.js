@@ -14,6 +14,7 @@ router.get('/:id', cacheItem, (req,res)=>ProfessionalProfileController.findById(
 
 // Protegidas
 router.use(authenticate);
+router.get('/me/professional-profiles', (req,res)=>ProfessionalProfileController.findMyProfile(req,res));
 router.post('/', async (req,res)=>{
 	await invalidatePrefix('cache:list:/api/profiles');
 	ProfessionalProfileController.create(req,res);

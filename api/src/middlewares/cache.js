@@ -1,7 +1,10 @@
 import redis from '../config/redis.js';
+// @typedef {import('../types/external.js').Request} Request
+// @typedef {import('../types/external.js').Response} Response
+// @typedef {import('../types/external.js').NextFunction} NextFunction
 
 /** Gera chave única para listagens (rota + query ordenada)
- * @param {ExpressRequest} req
+ * @param {Request} req
  * @returns {string} chave de cache
  */
 function buildListKey(req) {
@@ -14,7 +17,7 @@ function buildListKey(req) {
 }
 
 /** Gera chave para item individual
- * @param {ExpressRequest} req
+ * @param {Request} req
  * @returns {string}
  */
 function buildItemKey(req) {
@@ -24,9 +27,9 @@ function buildItemKey(req) {
 /** Middleware de cache para listagens (paginação e filtros).
  * Tenta retorno imediato; se não houver, intercepta res.json para armazenar.
  * TTL fixo de 300s.
- * @param {ExpressRequest} req
- * @param {ExpressResponse} res
- * @param {ExpressNext} next
+ * @param {Request} req
+ * @param {Response} res
+ * @param {NextFunction} next
  */
 export async function cacheList(req, res, next) {
   try {
@@ -51,9 +54,9 @@ export async function cacheList(req, res, next) {
 }
 
 /** Middleware de cache para item único.
- * @param {ExpressRequest} req
- * @param {ExpressResponse} res
- * @param {ExpressNext} next
+ * @param {Request} req
+ * @param {Response} res
+ * @param {NextFunction} next
  */
 export async function cacheItem(req, res, next) {
   try {

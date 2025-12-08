@@ -2,6 +2,7 @@ import BaseController from './BaseController.js';
 import ProfessionalProfileModel from '../models/ProfessionalProfileModel.js';
 import professionalProfileSchema from './schemas/professionalProfileSchema.js';
 import dbPool from '../database/dbPool.js';
+import * as responses from '../utils/responses.js';
 // @typedef {import('../types/domain.js').ProfessionalProfile} ProfessionalProfile
 
 /** Controller de Perfis Profissionais. */
@@ -18,6 +19,19 @@ export class ProfessionalProfileController extends BaseController {
         } 
         catch (err) {
             return responses.error(res, { message: err.message });
+        }
+    }
+
+    async findMyProfile(req, res) {
+        try {
+            const userId = parseInt(req.userId, 10);
+            const profile = await this.model.findByUserId(userId);
+            if (!profile) {
+                return responses.error(res, { statusCode: 404, message: 'Professional profile not found for the user.' });
+            }
+            return responses.success(res, { data: profile });
+        } catch (error) {
+            return responses.error(res, { message: error.message });
         }
     }
 }
