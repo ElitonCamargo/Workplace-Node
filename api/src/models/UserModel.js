@@ -14,12 +14,13 @@ class UserModel {
         }
     }
 
-    async createUser(userData) {
+    async createUser(userData = {name:"", email:"", password:""}) {
         try{
-            
-            const sql = 'INSERT INTO Users (name, email) VALUES (?, ?)';
-            const [result] = await this.dbPool.query(sql, [userData.name, userData.email]);
-            return { id: result.insertId, ...userData };
+            const {name, email, password} = userData;
+
+            const sql = 'INSERT INTO Users (name, email, password) VALUES (?, ?, ?)';
+            const [result] = await this.dbPool.query(sql, [name, email, password]);
+            return this.getUserById(result.insertId);
         }
         catch (error) {
             throw error;

@@ -1,6 +1,7 @@
 DROP TABLE IF EXISTS Reviews;
 DROP TABLE IF EXISTS Reviews_Requests;
 DROP TABLE IF EXISTS Post_Categories;
+DROP TABLE IF EXISTS Professional_Profiles_Categories;
 DROP TABLE IF EXISTS Likes_Post;
 DROP TABLE IF EXISTS Comments_Post;
 DROP TABLE IF EXISTS Posts;
@@ -22,7 +23,6 @@ CREATE TABLE `Users` (
   `email` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `password` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `avatar` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `whatsapp` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `validated` tinyint(1) DEFAULT '0',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -121,6 +121,16 @@ CREATE TABLE `Post_Categories` (
   `category_id` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+--
+-- Estrutura para tabela `Professional_Profiles_Categories`
+--
+CREATE TABLE `Professional_Profiles_Categories` (
+  `id` bigint UNSIGNED NOT NULL,
+  `professional_profile_id` bigint UNSIGNED NOT NULL,
+  `category_id` int NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- --------------------------------------------------------
 
 --
@@ -140,6 +150,7 @@ CREATE TABLE `Professional_Profiles` (
   `state` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `city` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `whatsapp` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `contacts` json DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -248,6 +259,14 @@ ALTER TABLE `Post_Categories`
   ADD KEY `idx_pc_category` (`category_id`);
 
 --
+-- Índices de tabela `Professional_Profiles_Categories`
+--
+ALTER TABLE `Professional_Profiles_Categories`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `professional_profile_id` (`professional_profile_id`,`category_id`),
+  ADD KEY `idx_pc_category` (`category_id`);
+
+--
 -- Índices de tabela `Professional_Profiles`
 --
 ALTER TABLE `Professional_Profiles`
@@ -256,6 +275,7 @@ ALTER TABLE `Professional_Profiles`
   ADD KEY `user_id` (`user_id`),
   ADD KEY `idx_prof_city` (`city`),
   ADD KEY `idx_prof_state` (`state`),
+  ADD KEY `idx_prof_whatsapp` (`whatsapp`),
   ADD KEY `idx_prof_city_state` (`state`,`city`);
 
 --
@@ -289,8 +309,6 @@ ALTER TABLE `Sessions`
 ALTER TABLE `Users`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`),
-  ADD UNIQUE KEY `whatsapp` (`whatsapp`),
-  ADD KEY `idx_users_whatsapp` (`whatsapp`),
   ADD KEY `idx_users_email` (`email`);
 
 --
