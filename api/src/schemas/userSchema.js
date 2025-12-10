@@ -3,6 +3,5 @@ export default {
     email: { type: 'string', required: true },
     password: { type: 'string', required: true },
     avatar: { type: 'string', required: false },
-    whatsapp: { type: 'string', required: false },
     validated: { type: 'boolean', required: false }
 }
