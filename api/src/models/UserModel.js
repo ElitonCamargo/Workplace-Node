@@ -1,8 +1,10 @@
 export default class UserModel {
+    // Construtor da classe que recebe a pool de conexões do banco de dados e uma flag para soft delete
     constructor(dbPool, softDelete = true) {
         this.dbPool = dbPool;
         this.softDelete = softDelete;
     }
+    // Método para obter um usuário pelo ID
     async getUserById(id) {
         try{
             const sql = 'SELECT * FROM Users WHERE id = ? ' + (this.softDelete ? ' AND deleted_at IS NULL' : '');
@@ -13,9 +15,10 @@ export default class UserModel {
             throw error;
         }
     }
-
+    // Método para buscar todos os usuários com opções de paginação, ordenação e filtros
     async findAllUser(options = {}) {
         try {
+            // Definindo valores padrão para as opções
             const {
                 limit = 50,
                 offset = 0,
@@ -29,8 +32,9 @@ export default class UserModel {
             const whereClauses = [];
             const params = [];
 
+            // Adiciona condição para soft delete
             if (this.softDelete) whereClauses.push('deleted_at IS NULL');
-
+            // Adiciona filtros dinâmicos
             for (const [key, value] of Object.entries(filters)) {
                 if (value === null) continue;
                 if (filterWithLike) {
@@ -41,7 +45,7 @@ export default class UserModel {
                     params.push(value);
                 }
             }
-
+            // Construindo a cláusula WHERE
             const whereSQL = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
             const sql = `SELECT * FROM Users ${whereSQL} ORDER BY ${orderBy} ${order} LIMIT ${limit} OFFSET ${offset}`;
 
@@ -53,7 +57,7 @@ export default class UserModel {
             throw error;
         }
     }
-
+    // Método para criar um novo usuário
     async createUser(userData = {name:"", email:"", password:""}) {
         try{
             const {name, email, password} = userData;

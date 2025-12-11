@@ -1,7 +1,7 @@
 import UserModel from "../models/UserModel.js";
 import dbPool from "../database/dbPool.js";
-import * as responses from "../utils/responses.js";
-import { validatePayload } from "../utils/helpers.js";
+import * as responses from "../utils/responses.js"; // Importa o módulo de respostas padrão
+import { validatePayload } from "../utils/helpers.js"; // Função para validar payloads
 import userSchema from "../schemas/userSchema.js";
 import { strToBool } from "../utils/convert.js";
 
