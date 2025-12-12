@@ -33,19 +33,19 @@ export default async function authenticate(req, res, next) {
       
         const tokenAttrib = deconstructToken(token);
         
-        let user_session = await SessionCache.findSession(tokenAttrib.user_id, tokenAttrib.id, tokenAttrib.token);
+        // let user_session = await SessionCache.findSession(tokenAttrib.user_id, tokenAttrib.id, tokenAttrib.token);
 
-        if(user_session){
-            // console.log("Session found in cache:");     
-            req.userId = tokenAttrib.user_id;
-            req.sessionId = tokenAttrib.id;
-            next();
-            return;
-        }
+        // if(user_session){
+        //     // console.log("Session found in cache:");     
+        //     req.userId = tokenAttrib.user_id;
+        //     req.sessionId = tokenAttrib.id;
+        //     next();
+        //     return;
+        // }
         
         // Buscar a sessão no banco de dados ************************************************************
         // console.log("Fetching session from DB...");
-        user_session = await (new SessionModel(dbPool)).findSession(tokenAttrib);
+        let user_session = await (new SessionModel(dbPool)).findSession(tokenAttrib);
         console.log(user_session);
 
         if(!user_session){

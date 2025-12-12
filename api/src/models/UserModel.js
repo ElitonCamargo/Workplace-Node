@@ -1,3 +1,5 @@
+import { generateHash, compareHash } from '../utils/crypt.js';
+
 export default class UserModel {
     // Construtor da classe que recebe a pool de conexões do banco de dados e uma flag para soft delete
     constructor(dbPool, softDelete = true) {
@@ -15,6 +17,34 @@ export default class UserModel {
             throw error;
         }
     }
+
+    // Método para obter um usuário pelo email
+    async getUserByEmail(email) {
+        try{
+            const sql = 'SELECT * FROM Users WHERE email = ? ' + (this.softDelete ? ' AND deleted_at IS NULL' : '');
+            const [rows] = await this.dbPool.execute(sql, [email]);
+            return rows[0];
+        }
+        catch (error) {
+            throw error;
+        }
+    }
+    
+    // Método para criar um novo usuário
+    async createUser(userData = {name:"", email:"", password:""}) {
+        try{
+            const {name, email, password} = userData;
+            const hashedPassword = await generateHash(password);
+
+            const sql = 'INSERT INTO Users (name, email, password) VALUES (?, ?, ?)';
+            const [result] = await this.dbPool.execute(sql, [name, email, hashedPassword]);
+            return this.getUserById(result.insertId);
+        }
+        catch (error) {
+            throw error;
+        }
+    }
+
     // Método para buscar todos os usuários com opções de paginação, ordenação e filtros
     async findAllUser(options = {}) {
         try {
@@ -57,18 +87,23 @@ export default class UserModel {
             throw error;
         }
     }
-    // Método para criar um novo usuário
-    async createUser(userData = {name:"", email:"", password:""}) {
-        try{
-            const {name, email, password} = userData;
-
-            const sql = 'INSERT INTO Users (name, email, password) VALUES (?, ?, ?)';
-            const [result] = await this.dbPool.execute(sql, [name, email, password]);
-            return this.getUserById(result.insertId);
+    // Método para autenticar um usuário
+    async authenticate (email, password){
+        // Verifica se o usuário existe
+        try{  
+            console.log("5");
+            // Buscar o usuário pelo email
+            const userData = await this.getUserByEmail(email);
+            if(!userData) return null;
+            
+            console.log("6");
+            // Verifica se a senha está correta
+            const isPasswordValid = await compareHash(password, userData.password);
+            if(!isPasswordValid) return null;
+            return userData;
         }
         catch (error) {
             throw error;
         }
     }
-
 }

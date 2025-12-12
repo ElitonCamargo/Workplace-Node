@@ -50,3 +50,7 @@ export const error = (res, { statusCode = 500, message = "Internal server error"
 export const badRequest = (res, { message = "Bad request", data = null } = {}) => {
   return sendResponse(res, { success: false, statusCode: 400, message, data });
 };
+
+export const unauthorized = (res, { message = "Unauthorized access", data = null } = {}) => {
+  return sendResponse(res, { success: false, statusCode: 401, message, data });
+}
